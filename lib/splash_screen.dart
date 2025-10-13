@@ -94,7 +94,8 @@ class SplashScreen extends StatefulWidget {
 class _SplashScreenState extends State<SplashScreen> {
   String? licenseApi;
   String? webApi;
-
+  String? componyName;
+  String? androidId;
   @override
   void initState() {
     super.initState();
@@ -105,7 +106,8 @@ class _SplashScreenState extends State<SplashScreen> {
     final prefs = await SharedPreferences.getInstance();
     licenseApi = prefs.getString('license_api');
     webApi = prefs.getString('web_api');
-
+    componyName = prefs.getString('compony_name');
+    androidId = prefs.getString('android_id');
     if (licenseApi == null || webApi == null) {
       // First launch, no URLs
       Navigator.pushReplacement(
@@ -118,6 +120,7 @@ class _SplashScreenState extends State<SplashScreen> {
     }
   }
 
+// https://www.techgendigital.com/global_settings?company_name=Techgen&android_id=test_2
   Future<void> _checkLicense() async {
     final prefs = await SharedPreferences.getInstance();
     String? savedDate = prefs.getString('license_valid_date');
@@ -125,7 +128,8 @@ class _SplashScreenState extends State<SplashScreen> {
 
     // Try fetching updated date from API
     try {
-      final res = await http.get(Uri.parse("${licenseApi!}/global_settings"));
+      final res = await http.get(Uri.parse(
+          "${licenseApi!}/global_settings?company_name=${componyName!}&android_id=${androidId!}"));
       if (res.statusCode == 200) {
         final body = json.decode(res.body);
         if (body['valid_date'] != null) {
@@ -134,8 +138,12 @@ class _SplashScreenState extends State<SplashScreen> {
               'license_valid_date', validDate); // save/update date
           savedDate = validDate; // use updated date
         }
+      } else {
+        print("error is=> ${res.body}");
+        _showError(res.body);
       }
     } catch (e) {
+      print("print $e");
       print("⚠️ API error, using saved date");
     }
 

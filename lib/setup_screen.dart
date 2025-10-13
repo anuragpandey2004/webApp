@@ -1,5 +1,8 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:webapp/helpers/device_id_manager.dart';
 import 'package:webapp/screens/web_view_Screen.dart';
 import 'package:webapp/splash_screen.dart';
 
@@ -11,19 +14,33 @@ class SetupScreen extends StatefulWidget {
 class _SetupScreenState extends State<SetupScreen> {
   final licenseController = TextEditingController();
   final webController = TextEditingController();
+  final componyNameController = TextEditingController();
 
   Future<void> _saveUrls() async {
     final prefs = await SharedPreferences.getInstance();
     final licenseUrl = licenseController.text.trim();
     final webUrl = webController.text.trim();
-
+    final componyName = componyNameController.text.trim();
     await prefs.setString('license_api', licenseUrl);
     await prefs.setString('web_api', webUrl);
-
+    await prefs.setString('compony_name', componyName);
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(builder: (_) => SplashScreen()),
     );
+  }
+
+  @override
+  void initState() {
+    _initDeviceId();
+    super.initState();
+  }
+
+  Future<void> _initDeviceId() async {
+    final id = await DeviceIdManager.getDeviceId(); // <-- get the ID here
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('android_id', id);
+    print(id);
   }
 
   @override
@@ -61,6 +78,17 @@ class _SetupScreenState extends State<SetupScreen> {
                       ),
                     ),
                     const SizedBox(height: 24),
+                    TextField(
+                      controller: componyNameController,
+                      decoration: InputDecoration(
+                        labelText: "Compony Name",
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        prefixIcon: const Icon(Icons.business),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
                     TextField(
                       controller: licenseController,
                       decoration: InputDecoration(

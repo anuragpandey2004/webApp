@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:webapp/screens/permission_check_screen.dart';
 import 'package:webapp/splash_screen.dart';
 
 void main() {
@@ -17,11 +18,12 @@ class MyApp extends StatelessWidget {
       splitScreenMode: true,
       builder: (context, child) {
         return MaterialApp(
-          debugShowCheckedModeBanner: false,
-          title: 'License WebView App',
-          theme: ThemeData(primarySwatch: Colors.blue),
-          home: SplashScreen(),
-        );
+            debugShowCheckedModeBanner: false,
+            title: 'License WebView App',
+            theme: ThemeData(primarySwatch: Colors.blue),
+            home:
+                // SplashScreen(),
+                PermissionCheckScreen());
       },
     );
   }
